@@ -72,7 +72,11 @@ migrate(
       if (typeof rawItems === "string") {
         try {
           rawItems = JSON.parse(rawItems);
-        } catch (_) {
+        } catch (err) {
+          console.warn(
+            "[migration 1800000008_create_loan_items] Invalid JSON in loan_requests.items for request " + reqId + ", falling back to single item:",
+            err && err.message ? err.message : err,
+          );
           rawItems = [rawItems];
         }
       }
@@ -81,7 +85,11 @@ migrate(
       if (typeof rawQuantities === "string") {
         try {
           rawQuantities = JSON.parse(rawQuantities);
-        } catch (_) {
+        } catch (err) {
+          console.warn(
+            "[migration 1800000008_create_loan_items] Invalid JSON in loan_requests.quantities for request " + reqId + ", defaulting to {}:",
+            err && err.message ? err.message : err,
+          );
           rawQuantities = {};
         }
       }
@@ -98,7 +106,12 @@ migrate(
               item: itemId,
             },
           );
-        } catch (_) {}
+        } catch (err) {
+          console.warn(
+            "[migration 1800000008_create_loan_items] Lookup existing loan_items for request " + reqId + " item " + itemId + " returned none or failed:",
+            err && err.message ? err.message : err,
+          );
+        }
 
         if (!existing) {
           const itemRec = new Record(loanItems);
@@ -125,6 +138,11 @@ migrate(
     try {
       const col = app.findCollectionByNameOrId("loan_items");
       if (col) app.delete(col);
-    } catch (_) {}
+    } catch (err) {
+      console.warn(
+        "[migration 1800000008_create_loan_items] Failed to delete loan_items on rollback:",
+        err && err.message ? err.message : err,
+      );
+    }
   },
 );

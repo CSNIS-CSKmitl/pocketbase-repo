@@ -7,7 +7,12 @@ migrate(
     try {
       app.findCollectionByNameOrId("admin_actions");
       return;
-    } catch (_) {}
+    } catch (err) {
+      console.warn(
+        "[migration 1800000003_create_admin_actions] Collection admin_actions not found, creating:",
+        err && err.message ? err.message : err,
+      );
+    }
     const users = app.findCollectionByNameOrId("users");
     const collection = new Collection({
       type: "base",
@@ -57,6 +62,11 @@ migrate(
   (app) => {
     try {
       app.delete(app.findCollectionByNameOrId("admin_actions"));
-    } catch (_) {}
+    } catch (err) {
+      console.warn(
+        "[migration 1800000003_create_admin_actions] Failed to delete admin_actions on rollback:",
+        err && err.message ? err.message : err,
+      );
+    }
   },
 );

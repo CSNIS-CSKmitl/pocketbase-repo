@@ -66,7 +66,12 @@ migrate(
           "instance = {:id}",
           { id: rec.id },
         );
-      } catch (_) {}
+      } catch (err) {
+        console.warn(
+          "[migration 1800000006_separate_infra_collection] Lookup existing instance_infra for instance " + rec.id + " returned none or failed:",
+          err && err.message ? err.message : err,
+        );
+      }
 
       if (!existingInfra) {
         const infraRec = new Record(infra);

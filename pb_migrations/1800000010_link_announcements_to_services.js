@@ -60,7 +60,11 @@ migrate(
       if (typeof rawTargets === "string") {
         try {
           rawTargets = JSON.parse(rawTargets);
-        } catch (_) {
+        } catch (err) {
+          console.warn(
+            "[migration 1800000010_link_announcements_to_services] Invalid JSON in announcements.targets for announcement " + ann.id + ", falling back to single target:",
+            err && err.message ? err.message : err,
+          );
           rawTargets = [rawTargets];
         }
       }
@@ -90,6 +94,11 @@ migrate(
         col.fields.removeByName("target_services");
         app.save(col);
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn(
+        "[migration 1800000010_link_announcements_to_services] Failed to remove target_services on rollback:",
+        err && err.message ? err.message : err,
+      );
+    }
   },
 );

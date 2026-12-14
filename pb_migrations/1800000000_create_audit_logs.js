@@ -18,7 +18,11 @@ migrate(
       let collection;
       try {
         collection = app.findCollectionByNameOrId(name);
-      } catch (_) {
+      } catch (err) {
+        console.warn(
+          "[migration 1800000000_create_audit_logs] Skipping collection " + name + ":",
+          err && err.message ? err.message : err,
+        );
         continue;
       }
       for (const field of ["created_by", "updated_by"]) {

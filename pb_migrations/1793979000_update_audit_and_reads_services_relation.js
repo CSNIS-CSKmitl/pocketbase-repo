@@ -24,7 +24,12 @@ migrate((app) => {
       }));
       app.save(adminActions);
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn(
+      "[migration 1793979000_update_audit_and_reads_services_relation] Failed to update admin_actions.service:",
+      err && err.message ? err.message : err,
+    );
+  }
 
   // 2. announcement_reads.site
   try {
@@ -48,7 +53,12 @@ migrate((app) => {
       }));
       app.save(reads);
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn(
+      "[migration 1793979000_update_audit_and_reads_services_relation] Failed to update announcement_reads.site:",
+      err && err.message ? err.message : err,
+    );
+  }
 
   // 3. service_access_logs.service
   try {
@@ -72,5 +82,10 @@ migrate((app) => {
       }));
       app.save(logs);
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn(
+      "[migration 1793979000_update_audit_and_reads_services_relation] Failed to update service_access_logs.service:",
+      err && err.message ? err.message : err,
+    );
+  }
 }, (app) => {});

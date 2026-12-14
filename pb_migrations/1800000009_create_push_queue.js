@@ -55,6 +55,11 @@ migrate(
     try {
       const col = app.findCollectionByNameOrId("push_queue");
       if (col) app.delete(col);
-    } catch (_) {}
+    } catch (err) {
+      console.warn(
+        "[migration 1800000009_create_push_queue] Failed to delete push_queue on rollback:",
+        err && err.message ? err.message : err,
+      );
+    }
   },
 );

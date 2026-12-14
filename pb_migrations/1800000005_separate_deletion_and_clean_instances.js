@@ -74,7 +74,12 @@ migrate(
           { id: rec.id },
         );
         if (found) alreadyExists = true;
-      } catch (_) {}
+      } catch (err) {
+        console.warn(
+          "[migration 1800000005_separate_deletion_and_clean_instances] Lookup existing deletion history for instance " + rec.id + " returned none or failed:",
+          err && err.message ? err.message : err,
+        );
+      }
 
       if (!alreadyExists) {
         const dRec = new Record(deletions);

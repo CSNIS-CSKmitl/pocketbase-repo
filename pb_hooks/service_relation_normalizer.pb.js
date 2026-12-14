@@ -23,11 +23,30 @@ const SLUG_TO_SERVICE_ID = {
 };
 
 onRecordCreate((e) => {
-  const col = e.record.collection().name;
-  const field = col === 'announcement_reads' ? 'site' : 'service';
-  const val = e.record.getString(field);
-  if (val && SLUG_TO_SERVICE_ID[val.toLowerCase()]) {
-    e.record.set(field, SLUG_TO_SERVICE_ID[val.toLowerCase()]);
+  let col = 'unknown';
+  let recordId = '';
+  try {
+    col = e.record && e.record.collection ? e.record.collection().name : 'unknown';
+    recordId = e.record && e.record.id ? e.record.id : '';
+    const field = col === 'announcement_reads' ? 'site' : 'service';
+    const val = e.record.getString(field);
+    if (val) {
+      const mappedId = SLUG_TO_SERVICE_ID[val.toLowerCase()];
+      if (mappedId) {
+        e.record.set(field, mappedId);
+      }
+    }
+    e.next();
+  } catch (err) {
+    const errMsg = err && err.message ? err.message : String(err);
+    console.error(
+      '[hook service_relation_normalizer] Error in onRecordCreate: hook=service_relation_normalizer collection=' +
+        col +
+        ' recordId=' +
+        (recordId || '(new)') +
+        ' error=' +
+        errMsg
+    );
+    throw err;
   }
-  e.next();
 }, 'admin_actions', 'announcement_reads', 'service_access_logs');
